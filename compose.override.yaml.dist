@@ -1,0 +1,9 @@
+---
+services:
+  traefik:
+    # enable QUIC HTTP/3
+    ports:
+      - "${ENV_TRAEFIK_IP:-}:443:443/udp"
+    environment:
+      TRAEFIK_ENTRYPOINTS_websecure_HTTP3: true
+...
