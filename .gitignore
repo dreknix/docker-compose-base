@@ -3,3 +3,5 @@ traefik.env
 .traefik_secrets.txt
 .portainer_admin_secret.txt
 .portainer_key_secret.txt
+
+compose.override.yaml
