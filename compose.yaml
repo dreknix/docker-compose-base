@@ -5,20 +5,20 @@ services:
     image: traefik:v3.8.0
     # command: moved to environment variables traefik.env
     security_opt:
-      - "no-new-privileges:true"
+      - no-new-privileges:true
     ports:
-      - "${ENV_TRAEFIK_IP:-}:80:80/tcp"
-      - "${ENV_TRAEFIK_IP:-}:443:443/tcp"
-      - "${ENV_TRAEFIK_IP:-}:443:443/udp"
+      - ${ENV_TRAEFIK_IP:-}:80:80/tcp
+      - ${ENV_TRAEFIK_IP:-}:443:443/tcp
+      - ${ENV_TRAEFIK_IP:-}:443:443/udp
     networks:
       - frontend
       - backend
     extra_hosts:
-      - "host.docker.internal:host-gateway"
+      - host.docker.internal:host-gateway
     volumes:
-      - "./traefik-config/:/config/"
-      - "./traefik-certs/:/certs/"
-      - "/var/run/docker.sock:/var/run/docker.sock"
+      - ./traefik-config/:/config/
+      - ./traefik-certs/:/certs/
+      - /var/run/docker.sock:/var/run/docker.sock
     environment:
       - ENV_TRAEFIK_HOST
       - ENV_TRAEFIK_IP
@@ -26,92 +26,84 @@ services:
       - ENV_TRAEFIK_REALM
       - ENV_TRAEFIK_IPALLOWLIST
     env_file:
-      - "traefik.env"
+      - traefik.env
     secrets:
       - traefik_secrets
     labels:
-      - "traefik.enable=true"
+      - traefik.enable=true
       # force https and redirect http
-      - "traefik.http.routers.http-catchall.entrypoints=web"
-      - "traefik.http.routers.http-catchall.rule=HostRegexp(`.+`)"
-      - "traefik.http.routers.http-catchall.middlewares=redirect-to-https"
-      - "traefik.http.middlewares.redirect-to-https.redirectscheme.scheme=https"
+      - traefik.http.routers.http-catchall.entrypoints=web
+      - traefik.http.routers.http-catchall.rule=HostRegexp(`.+`)
+      - traefik.http.routers.http-catchall.middlewares=redirect-to-https
+      - traefik.http.middlewares.redirect-to-https.redirectscheme.scheme=https
       # configure traefik with path prefix and letencrypt
-      - "traefik.http.routers.traefik.entrypoints=websecure"
-      - "traefik.http.routers.traefik.tls=true"
-      - "traefik.http.routers.traefik.tls.certresolver=leresolver"
-      - "traefik.http.routers.traefik.rule=Host(`${ENV_TRAEFIK_HOST:-localhost}`) && PathPrefix(`/traefik`) || Header(`Referer`, `https://${ENV_TRAEFIK_HOST:-localhost}/traefik/dashboard/`)"
-      - "traefik.http.middlewares.traefik-strip.stripprefix.prefixes=/traefik"
-      - "traefik.http.routers.traefik.middlewares=chain-ipallowlist-auth@file,traefik-strip,error-pages@file"
-      - "traefik.http.routers.traefik.service=api@internal"
+      - traefik.http.routers.traefik.entrypoints=websecure
+      - traefik.http.routers.traefik.rule=Host(`${ENV_TRAEFIK_HOST:-localhost}`) && PathPrefix(`/traefik`) || Header(`Referer`, `https://${ENV_TRAEFIK_HOST:-localhost}/traefik/dashboard/`)
+      - traefik.http.middlewares.traefik-strip.stripprefix.prefixes=/traefik
+      - traefik.http.routers.traefik.middlewares=chain-ipallowlist-auth@file,traefik-strip,error-pages@file
+      - traefik.http.routers.traefik.service=api@internal
 
   portainer:
     container_name: base_portainer
     image: portainer/portainer-ce:2.45.4-alpine
     security_opt:
-      - "no-new-privileges:true"
+      - no-new-privileges:true
     command:
-      - "--admin-password-file=/run/secrets/portainer_admin_secret"
+      - --admin-password-file=/run/secrets/portainer_admin_secret
     networks:
       - backend
     volumes:
-      - "base_portainer_data:/data"
-      - "/var/run/docker.sock:/var/run/docker.sock"
+      - base_portainer_data:/data
+      - /var/run/docker.sock:/var/run/docker.sock
     secrets:
       - portainer_admin_secret
       - portainer
     labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.portainer.entrypoints=websecure"
-      - "traefik.http.routers.portainer.tls=true"
-      - "traefik.http.routers.portainer.tls.certresolver=leresolver"
-      - "traefik.http.routers.portainer.rule=Host(`${ENV_TRAEFIK_HOST:-localhost}`) && PathPrefix(`/portainer`)"
-      - "traefik.http.middlewares.portainer-strip.stripprefix.prefixes=/portainer"
-      - "traefik.http.middlewares.portainer-strip.stripprefix.forceSlash=true"
-      - "traefik.http.routers.portainer.middlewares=chain-ipallowlist@file,portainer-strip,error-pages@file"
-      - "traefik.http.routers.portainer.service=portainer"
-      - "traefik.http.services.portainer.loadbalancer.server.port=9000"
+      - traefik.enable=true
+      - traefik.http.routers.portainer.entrypoints=websecure
+      - traefik.http.routers.portainer.rule=Host(`${ENV_TRAEFIK_HOST:-localhost}`) && PathPrefix(`/portainer`)
+      - traefik.http.middlewares.portainer-strip.stripprefix.prefixes=/portainer
+      - traefik.http.middlewares.portainer-strip.stripprefix.forceSlash=true
+      - traefik.http.routers.portainer.middlewares=chain-ipallowlist@file,portainer-strip,error-pages@file
+      - traefik.http.routers.portainer.service=portainer
+      - traefik.http.services.portainer.loadbalancer.server.port=9000
 
   # use stable version: see https://nginx.org/
   nginx:
     container_name: base_nginx
     image: nginx:1.31.10-alpine3.24-slim
     security_opt:
-      - "no-new-privileges:true"
+      - no-new-privileges:true
     networks:
       - backend
     volumes:
-      - "./nginx/nginx.conf:/etc/nginx/nginx.conf"
-      - "./nginx/conf.d:/etc/nginx/conf.d"
-      - "./nginx/html:/etc/nginx/html"
-      - "./nginx/share:/usr/share/nginx/html"
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+      - ./nginx/conf.d:/etc/nginx/conf.d
+      - ./nginx/html:/etc/nginx/html
+      - ./nginx/share:/usr/share/nginx/html
     environment:
       # You can silence entrypoint logs by setting this environment variable
-      - "NGINX_ENTRYPOINT_QUIET_LOGS=1"
+      NGINX_ENTRYPOINT_QUIET_LOGS: 1
     labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.nginx.entrypoints=websecure"
-      - "traefik.http.routers.nginx.tls=true"
-      - "traefik.http.routers.nginx.tls.certresolver=leresolver"
-      - "traefik.http.routers.nginx.rule=HostRegexp(`.+`)"
-      - "traefik.http.routers.nginx.priority=1"
-      - "traefik.http.routers.nginx.middlewares=chain-basic@file"
-      - "traefik.http.services.nginx.loadbalancer.server.port=80"
+      - traefik.enable=true
+      - traefik.http.routers.nginx.entrypoints=websecure
+      - traefik.http.routers.nginx.rule=HostRegexp(`.+`)
+      - traefik.http.routers.nginx.priority=1
+      - traefik.http.routers.nginx.middlewares=chain-basic@file
+      - traefik.http.services.nginx.loadbalancer.server.port=80
 
   whoami:
     container_name: base_whoami
     image: traefik/whoami:v1.12.0
     security_opt:
-      - "no-new-privileges:true"
+      - no-new-privileges:true
     networks:
       - backend
     labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.whoami.entrypoints=websecure"
-      - "traefik.http.routers.whoami.rule=Host(`${ENV_TRAEFIK_HOST:-localhost}`) && PathPrefix(`/whoami`)"
-      - "traefik.http.routers.whoami.tls=true"
-      - "traefik.http.routers.whoami.tls.certresolver=leresolver"
-      - "traefik.http.routers.whoami.middlewares=chain-ipallowlist@file,error-pages@file"
+      - traefik.enable=true
+      - traefik.http.routers.whoami.entrypoints=websecure
+      - traefik.http.routers.whoami.rule=Host(`${ENV_TRAEFIK_HOST:-localhost}`) && PathPrefix(`/whoami`)
+      - traefik.http.routers.whoami.middlewares=chain-ipallowlist@file,error-pages@file
 
 volumes:
   base_portainer_data:
