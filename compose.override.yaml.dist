@@ -6,4 +6,7 @@ services:
       - "${ENV_TRAEFIK_IP:-}:443:443/udp"
     environment:
       TRAEFIK_ENTRYPOINTS_websecure_HTTP3: true
+    labels:
+      # overwrite authentication middleware for that route
+      # traefik.http.routers.traefik.middlewares: ...
 ...
