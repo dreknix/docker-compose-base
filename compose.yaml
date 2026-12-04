@@ -30,18 +30,21 @@ services:
     secrets:
       - traefik_secrets
     labels:
-      - traefik.enable=true
+      traefik.enable: true
       # force https and redirect http
-      - traefik.http.routers.http-catchall.entrypoints=web
-      - traefik.http.routers.http-catchall.rule=HostRegexp(`.+`)
-      - traefik.http.routers.http-catchall.middlewares=redirect-to-https
-      - traefik.http.middlewares.redirect-to-https.redirectscheme.scheme=https
+      traefik.http.routers.http-catchall.entrypoints: web
+      traefik.http.routers.http-catchall.rule: HostRegexp(`.+`)
+      traefik.http.routers.http-catchall.middlewares: redirect-to-https
+      traefik.http.middlewares.redirect-to-https.redirectscheme.scheme: https
       # configure traefik with path prefix and letencrypt
-      - traefik.http.routers.traefik.entrypoints=websecure
-      - traefik.http.routers.traefik.rule=Host(`${ENV_TRAEFIK_HOST:-localhost}`) && PathPrefix(`/traefik`) || Header(`Referer`, `https://${ENV_TRAEFIK_HOST:-localhost}/traefik/dashboard/`)
-      - traefik.http.middlewares.traefik-strip.stripprefix.prefixes=/traefik
-      - traefik.http.routers.traefik.middlewares=chain-ipallowlist-auth@file,traefik-strip,error-pages@file
-      - traefik.http.routers.traefik.service=api@internal
+      traefik.http.routers.traefik.entrypoints: websecure
+      traefik.http.routers.traefik.rule: >-
+        Host(`${ENV_TRAEFIK_HOST:-localhost}`) && PathPrefix(`/traefik`)
+        || Header(`Referer`, `https://${ENV_TRAEFIK_HOST:-localhost}/traefik/dashboard/`)
+      traefik.http.middlewares.traefik-strip.stripprefix.prefixes: /traefik
+      traefik.http.routers.traefik.middlewares: >-
+        chain-ipallowlist-auth@file,traefik-strip,error-pages@file
+      traefik.http.routers.traefik.service: api@internal
 
   portainer:
     container_name: base_portainer
@@ -59,14 +62,16 @@ services:
       - portainer_admin_secret
       - portainer
     labels:
-      - traefik.enable=true
-      - traefik.http.routers.portainer.entrypoints=websecure
-      - traefik.http.routers.portainer.rule=Host(`${ENV_TRAEFIK_HOST:-localhost}`) && PathPrefix(`/portainer`)
-      - traefik.http.middlewares.portainer-strip.stripprefix.prefixes=/portainer
-      - traefik.http.middlewares.portainer-strip.stripprefix.forceSlash=true
-      - traefik.http.routers.portainer.middlewares=chain-ipallowlist@file,portainer-strip,error-pages@file
-      - traefik.http.routers.portainer.service=portainer
-      - traefik.http.services.portainer.loadbalancer.server.port=9000
+      traefik.enable: true
+      traefik.http.routers.portainer.entrypoints: websecure
+      traefik.http.routers.portainer.rule: >-
+        Host(`${ENV_TRAEFIK_HOST:-localhost}`) && PathPrefix(`/portainer`)
+      traefik.http.middlewares.portainer-strip.stripprefix.prefixes: /portainer
+      traefik.http.middlewares.portainer-strip.stripprefix.forceSlash: true
+      traefik.http.routers.portainer.middlewares: >-
+        chain-ipallowlist@file,portainer-strip,error-pages@file
+      traefik.http.routers.portainer.service: portainer
+      traefik.http.services.portainer.loadbalancer.server.port: 9000
 
   # use stable version: see https://nginx.org/
   nginx:
@@ -85,12 +90,12 @@ services:
       # You can silence entrypoint logs by setting this environment variable
       NGINX_ENTRYPOINT_QUIET_LOGS: 1
     labels:
-      - traefik.enable=true
-      - traefik.http.routers.nginx.entrypoints=websecure
-      - traefik.http.routers.nginx.rule=HostRegexp(`.+`)
-      - traefik.http.routers.nginx.priority=1
-      - traefik.http.routers.nginx.middlewares=chain-basic@file
-      - traefik.http.services.nginx.loadbalancer.server.port=80
+      traefik.enable: true
+      traefik.http.routers.nginx.entrypoints: websecure
+      traefik.http.routers.nginx.rule: HostRegexp(`.+`)
+      traefik.http.routers.nginx.priority: 1
+      traefik.http.routers.nginx.middlewares: chain-basic@file
+      traefik.http.services.nginx.loadbalancer.server.port: 80
 
   whoami:
     container_name: base_whoami
@@ -100,10 +105,12 @@ services:
     networks:
       - backend
     labels:
-      - traefik.enable=true
-      - traefik.http.routers.whoami.entrypoints=websecure
-      - traefik.http.routers.whoami.rule=Host(`${ENV_TRAEFIK_HOST:-localhost}`) && PathPrefix(`/whoami`)
-      - traefik.http.routers.whoami.middlewares=chain-ipallowlist@file,error-pages@file
+      traefik.enable: true
+      traefik.http.routers.whoami.entrypoints: websecure
+      traefik.http.routers.whoami.rule: >-
+        Host(`${ENV_TRAEFIK_HOST:-localhost}`) && PathPrefix(`/whoami`)
+      traefik.http.routers.whoami.middlewares: >-
+        chain-ipallowlist@file,error-pages@file
 
 volumes:
   base_portainer_data:
